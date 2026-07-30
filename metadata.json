@@ -1,0 +1,6 @@
+{
+  "name": "NightRunners02 Portfolio",
+  "description": "Modern developer portfolio for NightRunners02.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
