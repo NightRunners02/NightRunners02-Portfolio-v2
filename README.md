@@ -1,4 +1,4 @@
-# 🌌 NightRunners02 Personal Portfolio
+# 🌌 Portofolio Pribadi NightRunners02
 
 ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
 ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
@@ -6,125 +6,125 @@
 ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
 ![Framer Motion](https://img.shields.io/badge/Framer-Black?style=for-the-badge&logo=framer&logoColor=blue)
 
-Welcome to the official repository of my personal developer portfolio! This project is a modern, highly responsive, and interactive web application designed to showcase my journey, technical skills, and projects spanning **Software Engineering, Data Science, and AI/ML**.
+Selamat datang di repositori resmi portofolio pengembang pribadi saya! Proyek ini adalah aplikasi web modern, sangat responsif, dan interaktif yang dirancang untuk memamerkan perjalanan, keterampilan teknis, dan proyek saya yang mencakup **Rekayasa Perangkat Lunak, Ilmu Data, dan AI/ML**.
 
 ---
 
-## ✨ Features
+## ✨ Fitur
 
-- **🚀 Interactive Hero Section:** A striking first impression with animated typography, responsive layout, and an engaging particle background.
-- **📱 Fully Responsive Design:** Meticulously crafted for all screen sizes. Features custom 2x2 grid layouts optimized for mobile devices and seamless mobile navigation.
-- **📊 Live GitHub Integration:** Automatically fetches and displays real-time GitHub repository data and account analytics using the GitHub REST API. Includes fallback data handling for rate limits.
-- **✨ Advanced Animations:** Fluid page transitions, scroll-linked progress bars, and staggered entrance animations powered by Framer Motion.
-- **💼 Detailed Experience Timeline:** A chronological showcase of educational background (Teknik Informatika) and professional endeavors, particularly in Data Science and NLP Research.
-- **🛠️ Dynamic Skills Showcase:** Categorized technical skills (Frontend, Backend, AI/ML, Data Science) visualized with animated progress bars.
-- **🎨 Modern Glassmorphism UI:** Clean, sophisticated aesthetic utilizing Tailwind CSS, translucent glass cards, and a cohesive violet color palette.
+- **🚀 Bagian Hero Interaktif:** Kesan pertama yang mencolok dengan tipografi animasi, tata letak responsif, dan latar belakang partikel yang menarik.
+- **📱 Desain Sepenuhnya Responsif:** Dibuat dengan cermat untuk semua ukuran layar. Menampilkan tata letak grid 2x2 khusus yang dioptimalkan untuk perangkat seluler dan navigasi seluler yang mulus.
+- **📊 Integrasi GitHub Langsung:** Secara otomatis mengambil dan menampilkan data repositori GitHub real-time dan analitik akun menggunakan GitHub REST API. Termasuk penanganan data cadangan saat batas nilai API (rate limit) tercapai.
+- **✨ Animasi Lanjutan:** Transisi halaman yang lancar, bilah kemajuan terkait gulir (scroll progress bar), dan animasi masuk bertahap yang didukung oleh Framer Motion.
+- **💼 Garis Waktu Pengalaman Mendetail:** Etalase kronologis dari latar belakang pendidikan (Teknik Informatika) dan upaya profesional, khususnya dalam Ilmu Data dan Riset NLP.
+- **🛠️ Etalase Keterampilan Dinamis:** Keterampilan teknis yang dikategorikan (Frontend, Backend, AI/ML, Ilmu Data) divisualisasikan dengan bilah kemajuan beranimasi.
+- **🎨 UI Glassmorphism Modern:** Estetika yang bersih dan canggih memanfaatkan Tailwind CSS, kartu kaca tembus pandang (glass cards), dan palet warna ungu yang kohesif.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Teknologi yang Digunakan (Tech Stack)
 
-This project is built with modern web technologies to ensure optimal performance, developer experience, and scalability:
+Proyek ini dibangun dengan teknologi web modern untuk memastikan kinerja, pengalaman pengembang, dan skalabilitas yang optimal:
 
 ### **Frontend**
-*   **[React 18](https://react.dev/)** - Core UI library (Functional components & Hooks)
-*   **[TypeScript](https://www.typescriptlang.org/)** - Static typing for robust code
-*   **[Vite](https://vitejs.dev/)** - Lightning-fast build tool and development server
+*   **[React 18](https://react.dev/)** - Pustaka UI Inti (Komponen Fungsional & Hooks)
+*   **[TypeScript](https://www.typescriptlang.org/)** - Pengetikan statis untuk kode yang kuat
+*   **[Vite](https://vitejs.dev/)** - Alat pembuat dan server pengembangan secepat kilat
 
-### **Styling & Animation**
-*   **[Tailwind CSS](https://tailwindcss.com/)** - Utility-first CSS framework for rapid UI development
-*   **[Framer Motion](https://www.framer.com/motion/)** - Production-ready animation library for React
-*   **[Lucide React](https://lucide.dev/)** - Beautiful & consistent iconography
+### **Gaya & Animasi**
+*   **[Tailwind CSS](https://tailwindcss.com/)** - Kerangka kerja CSS utilitas pertama untuk pengembangan UI yang cepat
+*   **[Framer Motion](https://www.framer.com/motion/)** - Pustaka animasi siap produksi untuk React
+*   **[Lucide React](https://lucide.dev/)** - Ikonografi yang indah & konsisten
 
-### **APIs**
-*   **[GitHub REST API](https://docs.github.com/en/rest)** - Used for fetching live repository data and user statistics.
+### **API**
+*   **[GitHub REST API](https://docs.github.com/en/rest)** - Digunakan untuk mengambil data repositori langsung dan statistik pengguna.
 
 ---
 
-## 📂 Project Structure
+## 📂 Struktur Proyek
 
 ```text
 ├── src/
-│   ├── components/            # Reusable UI components
-│   │   ├── About.tsx          # About me & education section
-│   │   ├── Contact.tsx        # Contact form and social links
-│   │   ├── Footer.tsx         # Page footer
-│   │   ├── GitHubAnalytics.tsx# Live GitHub stats tracker
-│   │   ├── Hero.tsx           # Main landing section
-│   │   ├── Navigation.tsx     # Responsive top navbar & mobile menu
-│   │   ├── ParticlesBackground.tsx # Interactive background
-│   │   ├── Projects.tsx       # GitHub repos showcase (dynamic grid)
-│   │   └── Skills.tsx         # Technical skills with progress bars
-│   │   └── Timeline.tsx       # Experience timeline
-│   ├── App.tsx                # Main application component & layout wrapper
-│   ├── main.tsx               # Entry point
-│   ├── index.css              # Global styles & Tailwind configuration
-├── index.html                 # HTML template
-├── package.json               # Project metadata and dependencies
-├── tailwind.config.js         # Tailwind configuration
-├── tsconfig.json              # TypeScript configuration
-└── vite.config.ts             # Vite configuration
+│   ├── components/            # Komponen UI yang dapat digunakan kembali
+│   │   ├── About.tsx          # Bagian tentang saya & pendidikan
+│   │   ├── Contact.tsx        # Formulir kontak dan tautan sosial
+│   │   ├── Footer.tsx         # Footer halaman
+│   │   ├── GitHubAnalytics.tsx# Pelacak statistik GitHub langsung
+│   │   ├── Hero.tsx           # Bagian pendaratan utama
+│   │   ├── Navigation.tsx     # Navbar atas yang responsif & menu seluler
+│   │   ├── ParticlesBackground.tsx # Latar belakang interaktif
+│   │   ├── Projects.tsx       # Etalase repositori GitHub (grid dinamis)
+│   │   └── Skills.tsx         # Keterampilan teknis dengan bilah kemajuan
+│   │   └── Timeline.tsx       # Garis waktu pengalaman
+│   ├── App.tsx                # Komponen aplikasi utama & pembungkus tata letak
+│   ├── main.tsx               # Titik masuk
+│   ├── index.css              # Gaya global & konfigurasi Tailwind
+├── index.html                 # Templat HTML
+├── package.json               # Metadata proyek dan dependensi
+├── tailwind.config.js         # Konfigurasi Tailwind
+├── tsconfig.json              # Konfigurasi TypeScript
+└── vite.config.ts             # Konfigurasi Vite
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Mulai Menggunakan
 
-To get a local copy up and running, follow these simple steps:
+Untuk mendapatkan salinan lokal dan menjalankannya, ikuti langkah-langkah sederhana ini:
 
-### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
+### Prasyarat
+Pastikan Anda telah menginstal [Node.js](https://nodejs.org/) di mesin Anda.
 
-### Installation
+### Instalasi
 
-1. **Clone the repository**
+1. **Kloning repositori**
    ```bash
    git clone https://github.com/NightRunners02/portfolio-v2.git
    ```
-2. **Navigate to the project directory**
+2. **Navigasi ke direktori proyek**
    ```bash
    cd portfolio-v2
    ```
-3. **Install dependencies**
+3. **Instal dependensi**
    ```bash
    npm install
    ```
-4. **Start the development server**
+4. **Mulai server pengembangan**
    ```bash
    npm run dev
    ```
-5. **Open your browser**
-   Navigate to `http://localhost:3000` to view the application.
+5. **Buka browser Anda**
+   Navigasi ke `http://localhost:3000` untuk melihat aplikasi.
 
 ---
 
-## 🔧 Building for Production
+## 🔧 Membangun untuk Produksi
 
-To create an optimized production build:
+Untuk membuat versi produksi yang dioptimalkan:
 
 ```bash
 npm run build
 ```
-This will generate a `dist/` directory containing the minified and optimized assets ready for deployment.
+Ini akan menghasilkan direktori `dist/` yang berisi aset yang diperkecil dan dioptimalkan siap untuk diterapkan.
 
-To preview the production build locally:
+Untuk melihat pratinjau versi produksi secara lokal:
 ```bash
 npm run preview
 ```
 
 ---
 
-## 💡 Key Implementations
+## 💡 Implementasi Kunci
 
-*   **Scroll Progress Bar:** A fixed progress bar at the top of the viewport tracks the user's scroll position, implemented using Framer Motion's `useScroll` and `useSpring` hooks.
-*   **Graceful API Degradation:** The `Projects` and `GitHubAnalytics` components include robust error handling. If the GitHub API rate limit is reached, the application gracefully falls back to a predefined set of dummy data, ensuring the UI remains populated and functional.
-*   **Mobile-First Grids:** The UI extensively uses Tailwind's responsive prefixes (`md:`, `lg:`) to restructure dense data (like the 2x2 skills grid on mobile) into wider layouts on desktop monitors.
-
----
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
+*   **Bilah Kemajuan Gulir:** Bilah kemajuan tetap di bagian atas area pandang yang melacak posisi gulir pengguna, diimplementasikan menggunakan hook `useScroll` dan `useSpring` dari Framer Motion.
+*   **Degradasi API yang Anggun:** Komponen `Projects` dan `GitHubAnalytics` menyertakan penanganan kesalahan yang kuat. Jika batas nilai API GitHub tercapai, aplikasi dengan anggun kembali ke sekumpulan data dummy yang telah ditentukan sebelumnya, memastikan UI tetap terisi dan berfungsi.
+*   **Grid Mobile-First:** UI secara ekstensif menggunakan awalan responsif Tailwind (`md:`, `lg:`) untuk merestrukturisasi data padat (seperti grid keterampilan 2x2 di perangkat seluler) menjadi tata letak yang lebih luas di monitor desktop.
 
 ---
-*Designed & Built by [NightRunners02](https://github.com/NightRunners02)*
+
+## 📄 Lisensi
+
+Didistribusikan di bawah Lisensi MIT. Lihat `LICENSE` untuk informasi lebih lanjut.
+
+---
+*Dirancang & Dibangun oleh [NightRunners02](https://github.com/NightRunners02)*
