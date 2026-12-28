@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "A message submitted by a visitor through the portfolio contact form.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Sender full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender email address.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject of the inquiry.",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "message": {
+          "type": "string",
+          "description": "Body content of the contact message.",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "description": "Triage status managed by the portfolio owner.",
+          "enum": ["new", "read", "replied", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was last updated."
+        }
+      },
+      "required": ["name", "email", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable public portfolio content managed exclusively by the verified admin via the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "brandPrefix": {
+          "type": "string",
+          "description": "Primary navbar brand prefix text.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "brandAccent": {
+          "type": "string",
+          "description": "Highlighted navbar brand suffix text.",
+          "minLength": 0,
+          "maxLength": 16
+        },
+        "hero": {
+          "type": "object",
+          "description": "Hero banner copy, roles, background image, and CTA links."
+        },
+        "about": {
+          "type": "object",
+          "description": "About section heading, biography, profile media, education card, and areas of focus."
+        },
+        "skills": {
+          "type": "object",
+          "description": "Skills section heading, subtitle, and bounded skill categories with numeric proficiency levels."
+        },
+        "projects": {
+          "type": "object",
+          "description": "Featured projects section copy and GitHub username source."
+        },
+        "github": {
+          "type": "object",
+          "description": "GitHub analytics section copy, username source, and status text."
+        },
+        "timeline": {
+          "type": "object",
+          "description": "Experience timeline heading, subtitle, and ordered milestone entries."
+        },
+        "achievements": {
+          "type": "object",
+          "description": "Milestones & achievements section copy and stat cards."
+        },
+        "contact": {
+          "type": "object",
+          "description": "Contact section heading, subtitle, and public social/email links."
+        },
+        "footer": {
+          "type": "object",
+          "description": "Footer copyright line."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last content update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the verified admin who saved this revision.",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "brandPrefix",
+        "brandAccent",
+        "hero",
+        "about",
+        "skills",
+        "projects",
+        "github",
+        "timeline",
+        "achievements",
+        "contact",
+        "footer",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "SiteRating": {
+      "title": "SiteRating",
+      "description": "Public 5-star website rating and optional review submitted by any visitor without login, with optional verified admin reply.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Public reviewer display name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Optional public review comment.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "adminReply": {
+          "type": "string",
+          "description": "Public reply written exclusively by the verified admin.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "adminReplyAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin reply was posted (or null if none)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rating was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the rating or reply was last updated."
+        }
+      },
+      "required": [
+        "name",
+        "rating",
+        "comment",
+        "adminReply",
+        "adminReplyAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/contactMessages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/ContactMessage"
+      },
+      "description": "Portfolio contact form submissions. Public visitors may create validated messages with status 'new'; only verified portfolio admin may read, list, update status, or delete messages."
+    },
+    "/siteContent/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContent"
+      },
+      "description": "Dynamic portfolio CMS document at /siteContent/main. Public single-document read only (no list); create, update, and delete restricted to verified portfolio admin."
+    },
+    "/siteRatings/{ratingId}": {
+      "schema": {
+        "$ref": "#/entities/SiteRating"
+      },
+      "description": "Public 5-star ratings and reviews (no PII). Anyone may create a rating without logging in with empty adminReply; anyone may read/list with bounded queries; only verified admin may post/edit adminReply or delete ratings."
+    }
+  }
+}

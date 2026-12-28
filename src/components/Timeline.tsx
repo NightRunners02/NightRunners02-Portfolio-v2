@@ -1,42 +1,16 @@
 import { motion } from 'motion/react';
-import { Calendar, Briefcase } from 'lucide-react';
-
-const experiences = [
-  {
-    title: "Software Development Projects",
-    date: "2023 - Present",
-    description: "Developing full-stack applications using modern frameworks like React, Next.js, and Express.",
-    category: "Development"
-  },
-  {
-    title: "Machine Learning Projects",
-    date: "2023 - Present",
-    description: "Implementing predictive models, classification systems, and working with deep learning frameworks.",
-    category: "AI/ML"
-  },
-  {
-    title: "Data Science Endeavors",
-    date: "2022 - 2023",
-    description: "Extracting insights from complex datasets, performing statistical analysis, visualization, and building data pipelines.",
-    category: "Data Science"
-  },
-  {
-    title: "NLP Research Projects",
-    date: "2022 - 2023",
-    description: "Exploring Natural Language Processing, text generation, and understanding using Large Language Models.",
-    category: "Research"
-  },
-  {
-    title: "Academic Projects",
-    date: "2020 - 2022",
-    description: "Foundational computer science projects focusing on algorithms, data structures, and core software engineering principles.",
-    category: "Education"
-  }
-];
+import { Calendar } from 'lucide-react';
+import { useSiteContent } from '../contexts/SiteContentContext';
 
 export default function Timeline() {
+  const { content } = useSiteContent();
+  const { timeline } = content;
+
   return (
-    <section id="experience" className="py-24 px-6 relative z-10 bg-neutral-100/50 dark:bg-neutral-950/50 transition-colors duration-300">
+    <section
+      id="experience"
+      className="py-24 px-6 relative z-10 bg-neutral-100/50 dark:bg-neutral-950/50 transition-colors duration-300"
+    >
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -44,14 +18,16 @@ export default function Timeline() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="text-3xl md:text-5xl font-bold mb-4 text-neutral-900 dark:text-white">Experience & <span className="text-gradient">Timeline</span></h2>
-          <p className="text-neutral-600 dark:text-neutral-400">A journey through my academic and technical milestones.</p>
+          <h2 className="text-3xl md:text-5xl font-bold mb-4 text-neutral-900 dark:text-white">
+            {timeline.heading} <span className="text-gradient">{timeline.headingAccent}</span>
+          </h2>
+          <p className="text-neutral-600 dark:text-neutral-400">{timeline.subtitle}</p>
         </motion.div>
 
         <div className="relative border-l border-black/10 dark:border-white/10 ml-4 md:ml-0 md:pl-0">
-          {experiences.map((exp, index) => (
+          {timeline.items.map((exp, index) => (
             <motion.div
-              key={index}
+              key={`${exp.title}-${index}`}
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
@@ -60,7 +36,9 @@ export default function Timeline() {
             >
               <div className="hidden md:flex flex-1 justify-end pr-8 text-right">
                 <div>
-                  <h4 className="text-lg font-bold text-neutral-900 dark:text-white">{exp.title}</h4>
+                  <h4 className="text-lg font-bold text-neutral-900 dark:text-white">
+                    {exp.title}
+                  </h4>
                   <p className="text-sm font-mono text-violet-600 dark:text-violet-400 mt-1 flex items-center justify-end gap-2">
                     {exp.date} <Calendar size={14} />
                   </p>
@@ -73,9 +51,11 @@ export default function Timeline() {
 
               <div className="flex-1 md:pl-8 mt-2 md:mt-0">
                 <div className="md:hidden mb-2">
-                  <h4 className="text-lg font-bold text-neutral-900 dark:text-white">{exp.title}</h4>
+                  <h4 className="text-lg font-bold text-neutral-900 dark:text-white">
+                    {exp.title}
+                  </h4>
                   <p className="text-sm font-mono text-violet-600 dark:text-violet-400 mt-1 flex items-center gap-2">
-                     <Calendar size={14} /> {exp.date}
+                    <Calendar size={14} /> {exp.date}
                   </p>
                 </div>
                 <div className="glass-panel p-5 rounded-xl">

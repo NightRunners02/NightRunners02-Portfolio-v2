@@ -1,41 +1,38 @@
 import { motion } from 'motion/react';
 import { ArrowRight, Github, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useSiteContent } from '../contexts/SiteContentContext';
 
-const words = [
-  "Software Developer",
-  "AI Enthusiast",
-  "Machine Learning Student",
-  "Full Stack Developer"
-];
-
-function TypeWriter() {
+function TypeWriter({ words }: { words: string[] }) {
+  const safeWords = words.length > 0 ? words : ['Software Developer'];
   const [index, setIndex] = useState(0);
   const [subIndex, setSubIndex] = useState(0);
   const [blink, setBlink] = useState(true);
   const [reverse, setReverse] = useState(false);
 
-  // Blinking cursor
+  const safeIndex = index % safeWords.length;
+
+  useEffect(() => {
+    setIndex(0);
+    setSubIndex(0);
+    setReverse(false);
+  }, [words.join('|')]);
+
   useEffect(() => {
     const timeout = setTimeout(() => setBlink((prev) => !prev), 500);
     return () => clearTimeout(timeout);
   }, [blink]);
 
-  // Typing logic
   useEffect(() => {
-    if (index === words.length) return;
-
-    if (
-      subIndex === words[index].length + 1 &&
-      !reverse
-    ) {
+    const current = safeWords[safeIndex] ?? '';
+    if (subIndex === current.length + 1 && !reverse) {
       setReverse(true);
       return;
     }
 
     if (subIndex === 0 && reverse) {
       setReverse(false);
-      setIndex((prev) => (prev + 1) % words.length);
+      setIndex((prev) => (prev + 1) % safeWords.length);
       return;
     }
 
@@ -43,30 +40,37 @@ function TypeWriter() {
       () => {
         setSubIndex((prev) => prev + (reverse ? -1 : 1));
       },
-      reverse ? 50 : 100 // typing speed vs deleting speed
+      reverse ? 50 : 100,
     );
 
     return () => clearTimeout(timeout);
-  }, [subIndex, index, reverse]);
+  }, [subIndex, safeIndex, reverse, safeWords]);
 
   return (
     <span className="text-xl md:text-2xl text-neutral-600 dark:text-neutral-400 font-mono h-8 block">
-      {`${words[index].substring(0, subIndex)}${blink ? "|" : " "}`}
+      {`${(safeWords[safeIndex] ?? '').substring(0, subIndex)}${blink ? '|' : ' '}`}
     </span>
   );
 }
 
 export default function Hero() {
+  const { content } = useSiteContent();
+  const { hero } = content;
+
   return (
     <section className="min-h-screen flex items-center justify-center pt-20 px-6 relative overflow-hidden">
       {/* Background Image with Overlay */}
-      <div 
+      <div
         className="absolute inset-0 z-0 opacity-10 dark:opacity-40 select-none pointer-events-none transition-opacity duration-300"
-        style={{
-          backgroundImage: `url('https://i.ibb.co.com/8nVrkwWV/mita.gif')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+        style={
+          hero.backgroundUrl
+            ? {
+                backgroundImage: `url('${hero.backgroundUrl}')`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }
+            : undefined
+        }
       >
         <div className="absolute inset-0 bg-white/80 dark:bg-neutral-950/60 backdrop-blur-[2px] transition-colors duration-300" />
       </div>
@@ -75,7 +79,7 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          transition={{ duration: 0.8, ease: 'easeOut' }}
           className="mb-6 inline-block"
         >
           <div className="glass-panel px-4 py-1.5 rounded-full text-sm font-mono text-violet-600 dark:text-violet-300 inline-flex items-center gap-2">
@@ -83,26 +87,29 @@ export default function Hero() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500"></span>
             </span>
-            Available for new opportunities
+            {hero.badge}
           </div>
         </motion.div>
-        
+
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
           className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight mb-4 text-neutral-900 dark:text-white flex flex-col sm:block gap-2"
         >
-          <span>Hi, I'm</span> <span className="text-gradient text-[10.5vw] sm:text-5xl md:text-7xl inline-block">NightRunners02</span>
+          <span>{hero.greeting}</span>{' '}
+          <span className="text-gradient text-[10.5vw] sm:text-5xl md:text-7xl inline-block">
+            {hero.name}
+          </span>
         </motion.h1>
-        
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
           className="mb-10"
         >
-          <TypeWriter />
+          <TypeWriter words={hero.roles} />
         </motion.div>
 
         <motion.div
@@ -111,14 +118,25 @@ export default function Hero() {
           transition={{ duration: 0.5, delay: 0.6 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          <a href="#projects" className="w-full sm:w-auto px-8 py-3 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-medium flex items-center justify-center gap-2 transition-all">
-            View Projects <ArrowRight size={18} />
+          <a
+            href={hero.primaryCtaHref}
+            className="w-full sm:w-auto px-8 py-3 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-medium flex items-center justify-center gap-2 transition-all"
+          >
+            {hero.primaryCtaLabel} <ArrowRight size={18} />
           </a>
-          <a href="https://github.com/NightRunners02" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto px-8 py-3 rounded-full glass-card text-neutral-900 dark:text-white font-medium flex items-center justify-center gap-2">
-            <Github size={18} /> GitHub Profile
+          <a
+            href={hero.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto px-8 py-3 rounded-full glass-card text-neutral-900 dark:text-white font-medium flex items-center justify-center gap-2"
+          >
+            <Github size={18} /> {hero.githubLabel}
           </a>
-          <a href="#contact" className="w-full sm:w-auto px-8 py-3 rounded-full glass-card text-neutral-900 dark:text-white font-medium flex items-center justify-center gap-2">
-            <Mail size={18} /> Contact Me
+          <a
+            href="#contact"
+            className="w-full sm:w-auto px-8 py-3 rounded-full glass-card text-neutral-900 dark:text-white font-medium flex items-center justify-center gap-2"
+          >
+            <Mail size={18} /> {hero.contactLabel}
           </a>
         </motion.div>
       </div>

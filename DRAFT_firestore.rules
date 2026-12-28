@@ -1,0 +1,401 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string
+        && id.size() > 0
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'funxyle@gmail.com';
+    }
+
+    function isBoundedStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isSafeLink(url) {
+      return isBoundedStr(url, 1, 500)
+        && (
+          url == '#'
+          || url.matches('^#[a-zA-Z0-9_\\-]+$')
+          || url.matches('^https?://.+')
+          || url.matches('^mailto:.+')
+        );
+    }
+
+    function isSafeImageUrl(url) {
+      return isBoundedStr(url, 0, 500)
+        && (
+          url == ''
+          || url.matches('^https://.+')
+          || url.matches('^/.+')
+        );
+    }
+
+    function isSafeGitHubUsername(username) {
+      return isBoundedStr(username, 1, 60)
+        && username.matches('^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,58}[a-zA-Z0-9])?$');
+    }
+
+    // --- Contact Message Validation Blueprint ---
+    function isValidContactStatus(status) {
+      return isBoundedStr(status, 3, 8)
+        && status in ['new', 'read', 'replied', 'archived'];
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && isBoundedStr(data.name, 2, 100)
+        && isBoundedStr(data.email, 5, 160)
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && isBoundedStr(data.subject, 2, 150)
+        && isBoundedStr(data.message, 10, 3000)
+        && isValidContactStatus(data.status)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Site Rating Validation Blueprint ---
+    function isValidSiteRating(data) {
+      return data.keys().hasAll([
+          'name', 'rating', 'comment', 'adminReply', 'adminReplyAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'rating', 'comment', 'adminReply', 'adminReplyAt', 'createdAt', 'updatedAt'
+        ])
+        && isBoundedStr(data.name, 2, 80)
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && isBoundedStr(data.comment, 0, 1000)
+        && isBoundedStr(data.adminReply, 0, 1000)
+        && (data.adminReplyAt == null || data.adminReplyAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Site Content CMS Validation Blueprint ---
+    function isValidHero(hero) {
+      return hero is map
+        && hero.keys().hasAll([
+          'badge', 'greeting', 'name', 'backgroundUrl', 'roles',
+          'primaryCtaLabel', 'primaryCtaHref', 'githubLabel', 'githubUrl', 'contactLabel'
+        ])
+        && hero.keys().hasOnly([
+          'badge', 'greeting', 'name', 'backgroundUrl', 'roles',
+          'primaryCtaLabel', 'primaryCtaHref', 'githubLabel', 'githubUrl', 'contactLabel'
+        ])
+        && isBoundedStr(hero.badge, 1, 100)
+        && isBoundedStr(hero.greeting, 1, 60)
+        && isBoundedStr(hero.name, 1, 80)
+        && isSafeImageUrl(hero.backgroundUrl)
+        && hero.roles is list
+        && hero.roles.size() >= 1
+        && hero.roles.size() <= 8
+        && isBoundedStr(hero.roles[0], 1, 80)
+        && isBoundedStr(hero.primaryCtaLabel, 1, 50)
+        && isSafeLink(hero.primaryCtaHref)
+        && isBoundedStr(hero.githubLabel, 1, 50)
+        && isSafeLink(hero.githubUrl)
+        && isBoundedStr(hero.contactLabel, 1, 50);
+    }
+
+    function isValidAbout(about) {
+      return about is map
+        && about.keys().hasAll([
+          'heading', 'headingAccent', 'bio', 'imageUrl',
+          'educationTitle', 'educationValue', 'focusHeading', 'interests'
+        ])
+        && about.keys().hasOnly([
+          'heading', 'headingAccent', 'bio', 'imageUrl',
+          'educationTitle', 'educationValue', 'focusHeading', 'interests'
+        ])
+        && isBoundedStr(about.heading, 1, 60)
+        && isBoundedStr(about.headingAccent, 0, 60)
+        && isBoundedStr(about.bio, 1, 1500)
+        && isSafeImageUrl(about.imageUrl)
+        && isBoundedStr(about.educationTitle, 1, 80)
+        && isBoundedStr(about.educationValue, 1, 160)
+        && isBoundedStr(about.focusHeading, 1, 80)
+        && about.interests is list
+        && about.interests.size() <= 12
+        && (about.interests.size() == 0 || isBoundedStr(about.interests[0], 1, 60));
+    }
+
+    function isValidSkills(skills) {
+      return skills is map
+        && skills.keys().hasAll(['heading', 'headingAccent', 'subtitle', 'groups'])
+        && skills.keys().hasOnly(['heading', 'headingAccent', 'subtitle', 'groups'])
+        && isBoundedStr(skills.heading, 1, 60)
+        && isBoundedStr(skills.headingAccent, 0, 60)
+        && isBoundedStr(skills.subtitle, 0, 300)
+        && skills.groups is list
+        && skills.groups.size() <= 10
+        && (
+          skills.groups.size() == 0
+          || (
+            skills.groups[0] is map
+            && skills.groups[0].keys().hasAll(['category', 'items'])
+            && skills.groups[0].keys().hasOnly(['category', 'items'])
+            && isBoundedStr(skills.groups[0].category, 1, 60)
+            && skills.groups[0].items is list
+            && skills.groups[0].items.size() <= 10
+            && (
+              skills.groups[0].items.size() == 0
+              || (
+                skills.groups[0].items[0] is map
+                && skills.groups[0].items[0].keys().hasAll(['name', 'level'])
+                && skills.groups[0].items[0].keys().hasOnly(['name', 'level'])
+                && isBoundedStr(skills.groups[0].items[0].name, 1, 50)
+                && skills.groups[0].items[0].level is number
+                && skills.groups[0].items[0].level >= 0
+                && skills.groups[0].items[0].level <= 100
+              )
+            )
+          )
+        );
+    }
+
+    function isValidProjects(projects) {
+      return projects is map
+        && projects.keys().hasAll(['heading', 'headingAccent', 'subtitle', 'githubUsername', 'viewAllLabel'])
+        && projects.keys().hasOnly(['heading', 'headingAccent', 'subtitle', 'githubUsername', 'viewAllLabel'])
+        && isBoundedStr(projects.heading, 1, 60)
+        && isBoundedStr(projects.headingAccent, 0, 60)
+        && isBoundedStr(projects.subtitle, 0, 300)
+        && isSafeGitHubUsername(projects.githubUsername)
+        && isBoundedStr(projects.viewAllLabel, 1, 60);
+    }
+
+    function isValidGitHub(github) {
+      return github is map
+        && github.keys().hasAll(['heading', 'headingAccent', 'subtitle', 'githubUsername', 'statusText'])
+        && github.keys().hasOnly(['heading', 'headingAccent', 'subtitle', 'githubUsername', 'statusText'])
+        && isBoundedStr(github.heading, 1, 60)
+        && isBoundedStr(github.headingAccent, 0, 60)
+        && isBoundedStr(github.subtitle, 0, 300)
+        && isSafeGitHubUsername(github.githubUsername)
+        && isBoundedStr(github.statusText, 1, 40);
+    }
+
+    function isValidTimeline(timeline) {
+      return timeline is map
+        && timeline.keys().hasAll(['heading', 'headingAccent', 'subtitle', 'items'])
+        && timeline.keys().hasOnly(['heading', 'headingAccent', 'subtitle', 'items'])
+        && isBoundedStr(timeline.heading, 1, 60)
+        && isBoundedStr(timeline.headingAccent, 0, 60)
+        && isBoundedStr(timeline.subtitle, 0, 300)
+        && timeline.items is list
+        && timeline.items.size() <= 15
+        && (
+          timeline.items.size() == 0
+          || (
+            timeline.items[0] is map
+            && timeline.items[0].keys().hasAll(['title', 'date', 'description', 'category'])
+            && timeline.items[0].keys().hasOnly(['title', 'date', 'description', 'category'])
+            && isBoundedStr(timeline.items[0].title, 1, 100)
+            && isBoundedStr(timeline.items[0].date, 1, 60)
+            && isBoundedStr(timeline.items[0].description, 1, 500)
+            && isBoundedStr(timeline.items[0].category, 1, 40)
+          )
+        );
+    }
+
+    function isValidAchievements(achievements) {
+      return achievements is map
+        && achievements.keys().hasAll(['heading', 'headingAccent', 'subtitle', 'items'])
+        && achievements.keys().hasOnly(['heading', 'headingAccent', 'subtitle', 'items'])
+        && isBoundedStr(achievements.heading, 1, 60)
+        && isBoundedStr(achievements.headingAccent, 0, 60)
+        && isBoundedStr(achievements.subtitle, 0, 300)
+        && achievements.items is list
+        && achievements.items.size() <= 8
+        && (
+          achievements.items.size() == 0
+          || (
+            achievements.items[0] is map
+            && achievements.items[0].keys().hasAll(['title', 'value', 'description', 'icon'])
+            && achievements.items[0].keys().hasOnly(['title', 'value', 'description', 'icon'])
+            && isBoundedStr(achievements.items[0].title, 1, 80)
+            && isBoundedStr(achievements.items[0].value, 1, 30)
+            && isBoundedStr(achievements.items[0].description, 1, 300)
+            && achievements.items[0].icon in ['target', 'zap', 'award', 'trophy']
+          )
+        );
+    }
+
+    function isValidContactInfo(contact) {
+      return contact is map
+        && contact.keys().hasAll([
+          'heading', 'headingAccent', 'subtitle',
+          'emailDisplay', 'emailHref',
+          'githubLabel', 'githubUrl',
+          'linkedinLabel', 'linkedinUrl'
+        ])
+        && contact.keys().hasOnly([
+          'heading', 'headingAccent', 'subtitle',
+          'emailDisplay', 'emailHref',
+          'githubLabel', 'githubUrl',
+          'linkedinLabel', 'linkedinUrl'
+        ])
+        && isBoundedStr(contact.heading, 1, 60)
+        && isBoundedStr(contact.headingAccent, 0, 60)
+        && isBoundedStr(contact.subtitle, 0, 400)
+        && isBoundedStr(contact.emailDisplay, 1, 160)
+        && isSafeLink(contact.emailHref)
+        && isBoundedStr(contact.githubLabel, 1, 100)
+        && isSafeLink(contact.githubUrl)
+        && isBoundedStr(contact.linkedinLabel, 1, 100)
+        && isSafeLink(contact.linkedinUrl);
+    }
+
+    function isValidFooter(footer) {
+      return footer is map
+        && footer.keys().hasAll(['copyrightText'])
+        && footer.keys().hasOnly(['copyrightText'])
+        && isBoundedStr(footer.copyrightText, 1, 200);
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'brandPrefix', 'brandAccent', 'hero', 'about', 'skills',
+          'projects', 'github', 'timeline', 'achievements', 'contact',
+          'footer', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'brandPrefix', 'brandAccent', 'hero', 'about', 'skills',
+          'projects', 'github', 'timeline', 'achievements', 'contact',
+          'footer', 'updatedAt', 'updatedBy'
+        ])
+        && isBoundedStr(data.brandPrefix, 1, 16)
+        && isBoundedStr(data.brandAccent, 0, 16)
+        && isValidHero(data.hero)
+        && isValidAbout(data.about)
+        && isValidSkills(data.skills)
+        && isValidProjects(data.projects)
+        && isValidGitHub(data.github)
+        && isValidTimeline(data.timeline)
+        && isValidAchievements(data.achievements)
+        && isValidContactInfo(data.contact)
+        && isValidFooter(data.footer)
+        && data.updatedAt is timestamp
+        && isBoundedStr(data.updatedBy, 1, 128)
+        && isSignedIn()
+        && data.updatedBy == request.auth.uid;
+    }
+
+    // --- Contact Messages Collection ---
+    match /contactMessages/{messageId} {
+      // PII strictly restricted to verified portfolio admin
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+
+      // Public contact form submission with strict schema & timestamp integrity
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Action-based admin triage updates only (immutable sender fields & createdAt)
+      allow update: if isValidContactMessage(incoming())
+        && isAdmin()
+        && isValidId(messageId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // --- Public Website 5-Star Ratings & Admin Replies ---
+    match /siteRatings/{ratingId} {
+      // Public read (no PII stored); bounded list query prevents unbounded scraping
+      allow get: if isValidId(ratingId);
+      allow list: if isAdmin() || (request.query.limit != null && request.query.limit <= 100);
+
+      // Every visitor can rate without logging in; adminReply MUST be empty on create
+      allow create: if isValidId(ratingId)
+        && isValidSiteRating(incoming())
+        && incoming().adminReply == ''
+        && incoming().adminReplyAt == null
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Only verified portfolio admin can post/edit/clear reply (visitor data immutable)
+      allow update: if isValidSiteRating(incoming())
+        && isAdmin()
+        && isValidId(ratingId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['adminReply', 'adminReplyAt', 'updatedAt'])
+        && incoming().name == existing().name
+        && incoming().rating == existing().rating
+        && incoming().comment == existing().comment
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().adminReply == '' && incoming().adminReplyAt == null)
+          || (incoming().adminReply.size() > 0 && incoming().adminReplyAt == request.time)
+        );
+
+      allow delete: if isAdmin() && isValidId(ratingId);
+    }
+
+    // --- Dynamic Portfolio Site Content (CMS) ---
+    match /siteContent/{docId} {
+      // Public read strictly for the single published portfolio document
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+
+      // Only verified portfolio admin can publish, update, or reset site content
+      allow create: if isAdmin()
+        && isValidId(docId)
+        && docId == 'main'
+        && isValidSiteContent(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidSiteContent(incoming())
+        && isAdmin()
+        && isValidId(docId)
+        && docId == 'main'
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandPrefix', 'brandAccent', 'hero', 'about', 'skills',
+          'projects', 'github', 'timeline', 'achievements', 'contact',
+          'footer', 'updatedAt', 'updatedBy'
+        ])
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(docId) && docId == 'main';
+    }
+  }
+}
