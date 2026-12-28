@@ -234,8 +234,30 @@ export default function AdminDashboardModal() {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
       const code = (error as { code?: string })?.code;
-      if (code !== 'auth/popup-closed-by-user') {
-        setErrorMessage('Google sign-in failed. Allow popups and try again.');
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
+      }
+      if (code === 'auth/unauthorized-domain') {
+        setErrorMessage(
+          `Domain "${host}" is not authorized for Firebase Google Sign-In. Add it in Firebase Console → Authentication → Settings → Authorized domains.`,
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMessage(
+          'Browser blocked the sign-in popup. Allow popups for this site and try again.',
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        setErrorMessage(
+          'Google Sign-In is disabled. Enable it in Firebase Console → Authentication → Sign-in method.',
+        );
+      } else if (code === 'auth/network-request-failed') {
+        setErrorMessage(
+          'Network error during Google Sign-In. Check your connection and try again.',
+        );
+      } else {
+        setErrorMessage(
+          `Google sign-in failed${code ? ` (${code})` : ''}. Please try again.`,
+        );
       }
     } finally {
       setAuthBusy(false);
